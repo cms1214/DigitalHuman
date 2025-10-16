@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>桌面渲染窗口</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+        .desktop-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .page-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00ff88;
+        }
+        .elements-info {
+            font-size: 16px;
+            color: #cccccc;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .desktop-canvas {
+            width: 100%;
+            height: calc(100vh - 200px);
+            background: #000000;
+            border: 2px solid #333333;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            min-width: 800px;
+            min-height: 600px;
+        }
+        .element-button {
+            position: absolute;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* 移除固定背景色，让JavaScript动态设置 */
+        }
+        .element-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .close-btn:hover {
+            background: #ff3742;
+        }
+        .status-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="desktop-container">
+        <div class="page-title">桌面渲染窗口</div>
+        <div class="elements-info">正在渲染页面到桌面...</div>
+        
+        <div class="desktop-canvas" id="desktopCanvas">
+            <!-- 这里将动态添加页面元素 -->
+        </div>
+        
+        <button class="close-btn" onclick="window.close()">× 关闭</button>
+        <div class="status-info" id="statusInfo">
+            页面: 加载中...<br>
+            元素: 加载中...<br>
+            尺寸: 1920x1080
+        </div>
+    </div>
+    
+    <script>
+        console.log('桌面渲染窗口已加载');
+        
+        // 更新状态信息
+        function updateStatus(pageName, elementCount) {
+            const statusInfo = document.getElementById('statusInfo');
+            statusInfo.innerHTML = `
+                页面: ${pageName}<br>
+                元素: ${elementCount}<br>
+                尺寸: 1920x1080
+            `;
+        }
+        
+        // 添加页面元素到画布
+        function addElementToCanvas(element, index) {
+            const canvas = document.getElementById('desktopCanvas');
+            const elementDiv = document.createElement('div');
+            elementDiv.className = 'element-button';
+            
+            // 计算缩放比例
+            const screenWidth = pageConfig?.screenwidth || '1920';
+            const screenHeight = pageConfig?.screenheight || '1080';
+            const containerWidth = window.innerWidth - 40;
+            const containerHeight = window.innerHeight - 200;
+            const scaleX = containerWidth / parseInt(screenWidth);
+            const scaleY = containerHeight / parseInt(screenHeight);
+            const scale = Math.min(scaleX, scaleY, 1);
+            
+            // 应用缩放后的位置和尺寸
+            elementDiv.style.left = (element.x * scale) + 'px';
+            elementDiv.style.top = (element.y * scale) + 'px';
+            elementDiv.style.width = (element.width * scale) + 'px';
+            elementDiv.style.height = (element.height * scale) + 'px';
+            
+            // 设置元素颜色
+            const r = Math.floor(element.color[0] * 255);
+            const g = Math.floor(element.color[1] * 255);
+            const b = Math.floor(element.color[2] * 255);
+            elementDiv.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+            
+            // 设置元素文本
+            if (element.text && element.text.trim()) {
+                elementDiv.textContent = element.text;
+            } else {
+                elementDiv.textContent = `按钮${index + 1}`;
+            }
+            
+            // 添加点击事件
+            elementDiv.addEventListener('click', function() {
+                console.log('点击了元素:', element);
+                alert(`点击了${element.element_type}元素: ${element.text || element.element_type}\n原始位置: (${element.x}, ${element.y})\n原始尺寸: ${element.width}x${element.height}`);
+            });
+            
+            // 添加元素类型标识
+            elementDiv.title = `类型: ${element.element_type}\n原始位置: (${element.x}, ${element.y})\n原始尺寸: ${element.width}x${element.height}\n显示位置: (${element.x * scale}, ${element.y * scale})\n显示尺寸: ${element.width * scale}x${element.height * scale}\n文本: ${element.text || '无'}`;
+            
+            canvas.appendChild(elementDiv);
+        }
+        
+        // 全局变量存储页面配置和元素数据
+        let pageConfig = null;
+        let elements = [];
+        
+        // 接收来自Rust的PageConfig数据
+        window.updatePageConfig = function(config, elementsData) {
+            console.log('接收到PageConfig数据:', config);
+            console.log('接收到元素数据:', elementsData);
+            
+            pageConfig = config;
+            elements = elementsData;
+            
+            // 更新状态信息
+            const pageName = config.data && config.data[config.mainpage] ? 
+                config.data[config.mainpage].name || '未知页面' : '未知页面';
+            
+            updateStatus(pageName, elements.length);
+            
+            // 设置页面背景
+            setupPageBackground(config);
+            
+            // 清空画布
+            const canvas = document.getElementById('desktopCanvas');
+            canvas.innerHTML = '';
+            
+            // 更新画布尺寸 - 使用响应式设计
+            const screenWidth = config.screenwidth || '1920';
+            const screenHeight = config.screenheight || '1080';
+            
+            // 计算缩放比例，保持宽高比
+            const containerWidth = window.innerWidth - 40; // 减去边距
+            const containerHeight = window.innerHeight - 200; // 减去标题和按钮区域
+            const scaleX = containerWidth / parseInt(screenWidth);
+            const scaleY = containerHeight / parseInt(screenHeight);
+            const scale = Math.min(scaleX, scaleY, 1); // 最大不超过1，避免放大
+            
+            // 设置画布实际尺寸
+            canvas.style.width = (parseInt(screenWidth) * scale) + 'px';
+            canvas.style.height = (parseInt(screenHeight) * scale) + 'px';
+            
+            console.log(`画布缩放: ${scale.toFixed(2)}, 原始尺寸: ${screenWidth}x${screenHeight}, 显示尺寸: ${canvas.style.width}x${canvas.style.height}`);
+            
+            // 添加真实元素到画布
+            elements.forEach((element, index) => {
+                addElementToCanvas(element, index);
+            });
+            
+            console.log('页面元素已添加到画布，共', elements.length, '个元素');
+        };
+        
+        // 设置页面背景
+        function setupPageBackground(config) {
+            if (config.data && config.data[config.mainpage] && config.data[config.mainpage].background) {
+                const background = config.data[config.mainpage].background;
+                if (background.image_url) {
+                    const canvas = document.getElementById('desktopCanvas');
+                    canvas.style.backgroundImage = `url(${background.image_url})`;
+                    canvas.style.backgroundSize = 'cover';
+                    canvas.style.backgroundPosition = 'center';
+                    canvas.style.backgroundRepeat = 'no-repeat';
+                    console.log('设置背景图片:', background.image_url);
+                }
+            }
+        }
+        
+        // 初始化页面 - 显示加载状态
+        updateStatus("等待数据...", 0);
+    </script>
+</body>
+</html>

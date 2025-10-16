@@ -1,0 +1,7 @@
+{
+  "_comment": "业务ID到直链的示例映射，可直接运行看效果；按需替换为真实地址",
+  "XIAOHUI": "https://via.placeholder.com/400x600.png?text=XIAOHUI",
+  "XIAOHUI:1": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+}
+
+

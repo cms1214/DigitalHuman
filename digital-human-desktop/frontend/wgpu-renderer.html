@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>数字人桌面渲染</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            overflow: hidden;
+        }
+        
+        .render-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            overflow: hidden;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 1000;
+        }
+        
+        .close-btn:hover {
+            background: #ff6666;
+        }
+        
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 1000;
+            min-width: 200px;
+        }
+        
+        .element {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .element:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .element.button {
+            background: linear-gradient(45deg, #ff7f4c, #ff6b35);
+            color: white;
+        }
+        
+        .element.image {
+            background: linear-gradient(45deg, #4c7fff, #357aff);
+            color: white;
+        }
+        
+        .element.text {
+            background: linear-gradient(45deg, #7fff4c, #6bff35);
+            color: #333;
+        }
+        
+        .element.video {
+            background: linear-gradient(45deg, #ff4c7f, #ff357a);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div id="renderContainer" class="render-container">
+        <!-- Elements will be rendered here -->
+    </div>
+    
+    <script type="module">
+        // 等待 Tauri API 加载
+        function waitForTauri() {
+            return new Promise((resolve) => {
+                if (window.__TAURI__) {
+                    resolve();
+                } else {
+                    setTimeout(() => waitForTauri().then(resolve), 100);
+                }
+            });
+        }
+        
+        async function initTauri() {
+            await waitForTauri();
+            const { listen } = window.__TAURI__.event;
+            const { appWindow } = window.__TAURI__.window;
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    appWindow.close();
+                }
+            });
+            
+            listen('render-elements', (event) => {
+                console.log('收到渲染元素:', event.payload);
+                renderElements(event.payload);
+            });
+        }
+        
+        // 初始化
+        console.log('wgpu-renderer.html 开始加载...');
+        initTauri();
+        
+        // 添加页面加载完成的调试信息
+        window.addEventListener('load', () => {
+            console.log('页面加载完成，等待 Tauri 事件...');
+        });
+        
+        function renderElements(elements) {
+            console.log('开始渲染元素:', elements);
+            const container = document.getElementById('renderContainer');
+            
+            // 先显示基本信息
+            container.innerHTML = `
+                <button class="close-btn" onclick="window.close()">关闭</button>
+                <div class="info-panel" id="infoPanel">
+                    <div>数字人桌面渲染</div>
+                    <div>元素数量: <span id="elementCount">${elements ? elements.length : 0}</span></div>
+                    <div>窗口尺寸: ${window.innerWidth}x${window.innerHeight}</div>
+                    <div>PageConfig 尺寸: 1920x1080</div>
+                    <div>调试: 等待元素渲染...</div>
+                </div>
+            `;
+            
+            if (!elements || elements.length === 0) {
+                console.log('没有元素需要渲染');
+                return;
+            }
+            
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            console.log(`窗口尺寸: ${windowWidth}x${windowHeight}`);
+            console.log('渲染元素:', elements);
+            
+            elements.forEach((element, index) => {
+                const elementDiv = document.createElement('div');
+                elementDiv.className = `element ${element.element_type.toLowerCase()}`;
+                
+                // 使用绝对坐标定位
+                elementDiv.style.left = element.x + 'px';
+                elementDiv.style.top = element.y + 'px';
+                elementDiv.style.width = element.width + 'px';
+                elementDiv.style.height = element.height + 'px';
+                
+                // 设置颜色
+                if (element.color && element.color.length >= 3) {
+                    const [r, g, b] = element.color;
+                    elementDiv.style.background = `linear-gradient(45deg, rgba(${r*255},${g*255},${b*255},0.8), rgba(${r*255},${g*255},${b*255},1))`;
+                }
+                
+                // 设置文本内容
+                if (element.text) {
+                    elementDiv.innerText = element.text;
+                }
+                
+                // 设置背景图片
+                if (element.image_url) {
+                    elementDiv.style.backgroundImage = `url(${element.image_url})`;
+                    elementDiv.style.backgroundSize = 'cover';
+                    elementDiv.style.backgroundPosition = 'center';
+                }
+                
+                // 点击事件
+                elementDiv.onclick = () => {
+                    console.log(`点击了元素: ${element.name || element.element_type}`);
+                    // 这里可以添加具体的点击处理逻辑
+                };
+                
+                container.appendChild(elementDiv);
+            });
+            
+            console.log(`成功渲染 ${elements.length} 个元素`);
+        }
+    </script>
+</body>
+</html>

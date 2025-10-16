@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>数字人界面</title>
+    <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+        body {
+      font-family: "Microsoft YaHei","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",Arial,Helvetica,sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+            overflow: hidden;
+        }
+    .container { position: relative; width: 100vw; height: 100vh; }
+    .dh { position: absolute; left: 50px; top: 50px; width: 300px; height: 400px;
+      background: linear-gradient(135deg,#667eea 0%,#764ba2 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+    .name { position: absolute; left: 8px; top: 8px; color:#fff; background: rgba(0,0,0,.35); padding:2px 6px; border-radius:8px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="container" id="root">
+    加载中...
+  </div>
+  <script>
+    async function loadPageConfig(){
+      try {
+        const api = window.__TAURI__?.core;
+        if (!api) { document.getElementById('root').innerText='Tauri API 不可用'; return; }
+        const cfg = await api.invoke('get_page_config_cache_command');
+        return cfg;
+      } catch(e){ console.error('获取配置失败', e); return null; }
+    }
+
+    function isVideo(url){ const u=(url||'').toLowerCase(); return u.endsWith('.mp4')||u.endsWith('.webm'); }
+
+    function render(cfg){
+      const root = document.getElementById('root');
+      if (!cfg){ root.innerText = '无配置'; return; }
+
+      const sw = (cfg.screenwidth && (parseInt(cfg.screenwidth) || 1920)) || 1920;
+      const sh = (cfg.screenheight && (parseInt(cfg.screenheight) || 1080)) || 1080;
+      document.body.style.width = sw + 'px';
+      document.body.style.height = sh + 'px';
+
+      let bgStyle = 'background: linear-gradient(135deg, #f5f5f5 0%, #e8e8f0 100%);';
+      const main = (cfg.data && cfg.data[(cfg.mainpage||0)]) || null;
+      if (main && main.background){
+        if (main.background.imageURL){ bgStyle = `background-image:url('${main.background.imageURL}');background-size:cover;background-position:center;`; }
+        else if (main.background.imageColor){ bgStyle = `background-color:${main.background.imageColor};`; }
+      }
+
+      let dh = cfg.digitalHuman || (main && main.digitalHuman) || null;
+      const dhName = (dh && dh.name) || '数字人';
+      const dhX = (dh && dh.position && (dh.position.x||50)) || 50;
+      const dhY = (dh && dh.position && (dh.position.y||50)) || 50;
+      const dhW = (dh && dh.size && (dh.size.width||300)) || 300;
+      const dhH = (dh && dh.size && (dh.size.height||400)) || 400;
+      const url = (dh && dh.modelURL) || '';
+
+      root.innerHTML = `<div class="container" style="${bgStyle}">`+
+        `<div class="dh" style="left:${dhX}px;top:${dhY}px;width:${dhW}px;height:${dhH}px;">`+
+        (isVideo(url) ? `<video src="${url}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:contain;"></video>` : (url? `<img src="${url}" style="width:100%;height:100%;object-fit:contain;"/>` : '👩‍💼'))+
+        `<div class="name">${dhName}</div>`+
+        `</div>`+
+      `</div>`;
+    }
+
+    (async ()=>{ const cfg = await loadPageConfig(); render(cfg); })();
+    </script>
+</body>
+</html>
+
+

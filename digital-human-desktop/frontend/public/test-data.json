@@ -1,0 +1,192 @@
+{
+  "projectId": "test-project-001",
+  "name": "数字人测试项目",
+  "description": "这是一个测试项目，用于验证应用功能",
+  "mainpage": 0,
+  "data": [
+    {
+      "pageId": "homepage",
+      "name": "首页",
+      "screenwidth": "1920",
+      "screenheight": "1080",
+      "background": {
+        "color": "#1a1a1a",
+        "imageURL": ""
+      },
+      "elements": [
+        {
+          "id": "welcome-text",
+          "type": "text",
+          "content": "欢迎使用数字人系统",
+          "position": {
+            "x": 960,
+            "y": 200
+          },
+          "size": {
+            "width": 400,
+            "height": 60
+          },
+          "style": {
+            "color": "#ffffff",
+            "fontSize": 36,
+            "fontWeight": "bold",
+            "textAlign": "center"
+          }
+        },
+        {
+          "id": "subtitle-text",
+          "type": "text",
+          "content": "人工智能大模型系统",
+          "position": {
+            "x": 960,
+            "y": 280
+          },
+          "size": {
+            "width": 400,
+            "height": 40
+          },
+          "style": {
+            "color": "#cccccc",
+            "fontSize": 20,
+            "textAlign": "center"
+          }
+        },
+        {
+          "id": "main-button",
+          "type": "button",
+          "content": "开始体验",
+          "position": {
+            "x": 860,
+            "y": 400
+          },
+          "size": {
+            "width": 200,
+            "height": 60
+          },
+          "style": {
+            "backgroundColor": "#007bff",
+            "color": "#ffffff",
+            "fontSize": 18,
+            "borderRadius": "8px",
+            "border": "none"
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "key": "homepage",
+          "label": "首页",
+          "class": "homepage-btn",
+          "actionType": "navigate",
+          "targetPageId": "homepage"
+        },
+        {
+          "key": "master-control",
+          "label": "一键总控",
+          "class": "master-control-btn",
+          "actionType": "navigate",
+          "targetPageId": "master-control"
+        },
+        {
+          "key": "lighting",
+          "label": "灯光控制",
+          "class": "lighting-btn",
+          "actionType": "navigate",
+          "targetPageId": "lighting"
+        },
+        {
+          "key": "front-hall",
+          "label": "前厅",
+          "class": "front-hall-btn",
+          "actionType": "navigate",
+          "targetPageId": "front-hall"
+        },
+        {
+          "key": "hall",
+          "label": "大厅",
+          "class": "hall-btn",
+          "actionType": "navigate",
+          "targetPageId": "hall"
+        }
+      ]
+    },
+    {
+      "pageId": "master-control",
+      "name": "一键总控",
+      "screenwidth": "1920",
+      "screenheight": "1080",
+      "background": {
+        "color": "#2a2a2a",
+        "imageURL": ""
+      },
+      "elements": [
+        {
+          "id": "control-title",
+          "type": "text",
+          "content": "一键总控面板",
+          "position": {
+            "x": 960,
+            "y": 150
+          },
+          "size": {
+            "width": 300,
+            "height": 50
+          },
+          "style": {
+            "color": "#ffffff",
+            "fontSize": 28,
+            "fontWeight": "bold",
+            "textAlign": "center"
+          }
+        },
+        {
+          "id": "control-button-1",
+          "type": "button",
+          "content": "开启所有设备",
+          "position": {
+            "x": 760,
+            "y": 300
+          },
+          "size": {
+            "width": 200,
+            "height": 50
+          },
+          "style": {
+            "backgroundColor": "#28a745",
+            "color": "#ffffff",
+            "fontSize": 16,
+            "borderRadius": "6px"
+          }
+        },
+        {
+          "id": "control-button-2",
+          "type": "button",
+          "content": "关闭所有设备",
+          "position": {
+            "x": 980,
+            "y": 300
+          },
+          "size": {
+            "width": 200,
+            "height": 50
+          },
+          "style": {
+            "backgroundColor": "#dc3545",
+            "color": "#ffffff",
+            "fontSize": 16,
+            "borderRadius": "6px"
+          }
+        }
+      ]
+    }
+  ]
+}
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,46 @@
+# 依赖目录
+node_modules/
+target/
+
+# 编译产物
+dist/
+build/
+*.exe
+*.pdb
+*.d
+
+# 临时文件
+*.tmp
+*.temp
+*.log
+*.cache
+*.timestamp*
+
+# IDE 文件
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 环境变量文件
+.env
+.env.local
+.env.production
+
+# 备份文件
+*.backup
+*.backup*
+
+# 缓存文件
+*.cache
+.cache/
+
+# 测试覆盖率
+coverage/
+
+# 其他
+*.orig

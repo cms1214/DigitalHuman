@@ -1,0 +1,15 @@
+{
+    "name": "DigitalHuman",
+    "short_name": "DigitalHuman",
+    "start_url": "index.html",
+    "display": "fullscreen",
+    "background_color": "#D6D6D6",
+    "theme_color": "#fff",
+    "description": "",
+    "icons": [{
+      "src": "TemplateData/icons/unity-logo-light.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }]
+  }
